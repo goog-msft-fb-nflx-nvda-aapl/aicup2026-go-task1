@@ -19,9 +19,16 @@
 uv tool install google-colab-cli
 colab new -s go-task1 --gpu L4
 colab drivemount -s go-task1
-colab ssh -s go-task1 -- git clone https://github.com/goog-msft-fb-nflx-nvda-aapl/aicup2026-go-task1.git /content/aicup2026-go-task1
+colab ssh -s go-task1 -- git clone --branch dev-wang --single-branch https://github.com/goog-msft-fb-nflx-nvda-aapl/aicup2026-go-task1.git /content/aicup2026-go-task1
 colab ssh -s go-task1 -- bash /content/aicup2026-go-task1/code/scripts/30_task1_research.sh smoke
 colab ssh -s go-task1 -- bash /content/aicup2026-go-task1/code/scripts/30_task1_research.sh full
+```
+
+若 VM 已經 clone 了 `main`，在現有目錄抓取並切換到 `dev-wang`，再執行上面的 smoke 指令。
+
+```bash
+colab ssh -s go-task1 -- git -C /content/aicup2026-go-task1 fetch origin refs/heads/dev-wang:refs/remotes/origin/dev-wang
+colab ssh -s go-task1 -- git -C /content/aicup2026-go-task1 switch --track origin/dev-wang
 ```
 
 若變更尚在本機，可用 `colab upload` 把新增的 `tools/task1_*.py` 與 `code/scripts/30_task1_research.sh` 傳到同名 repo 目錄。Launcher 使用 Colab runtime 的 CUDA PyTorch 與 NumPy，並自動從 [資料 release](https://github.com/AILAB-NDHU/aicup2026-go-dataset/releases/tag/v1.1) 和模型 release 下載並核對 SHA256。也可用 `TASK1_TRAINING_DIR` 指定 VM 上已有的 CSV 目錄。資料集 README 說明競賽使用範圍。 [資料集說明](https://github.com/AILAB-NDHU/aicup2026-go-dataset)
