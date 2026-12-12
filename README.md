@@ -43,3 +43,7 @@ Use `--plan` without data to inspect all stages, and `--resume` to monitor/reuse
 ## Attribution and assistance
 
 The system adapts Transformer and angular-margin identity learning, and uses an externally pretrained KataGo HumanSL model. HumanSL is frozen; task-specific extraction, residual averaging, identity adaptation, LDA fitting, variance shrinkage and fusion are documented in the source. Codex and Claude Code assisted implementation, experiment operations and writing; ChatGPT/Gemini supported research synthesis. The participant retains responsibility for the final claims and materials.
+
+## Research training
+
+Train M1 Coordinate, M2 HumanSL, and M3 Fusion with a shared player-disjoint split. See [Task 1 research training](TASK1_RESEARCH.md) for Colab CLI and resume instructions.
