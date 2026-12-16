@@ -47,3 +47,5 @@ The system adapts Transformer and angular-margin identity learning, and uses an 
 ## Research training
 
 Train M1 Coordinate, M2 HumanSL, and M3 Fusion with a shared player-disjoint split. See [Task 1 research training](TASK1_RESEARCH.md) for Colab CLI and resume instructions.
+
+See [Project status](PROJECT_STATUS.md) for the latest verified research work. The [Task 2 round-one Colab guide](task2_data/ROUND1_COLAB.md) covers the rank-prediction model grid, existing HumanSL cache, training, and explainability outputs.
