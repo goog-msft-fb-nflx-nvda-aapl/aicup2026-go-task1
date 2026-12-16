@@ -41,17 +41,20 @@ def neural_predict(model, data, bags, view, args, omit=None):
 
 def train_neural(out, data, view, architecture, tune, tune_y, args):
     torch.manual_seed(args.seed)
-    model = NeuralRank(view, architecture, data.tokens.shape[1], args.width).to(args.device)
+    model = NeuralRank(view, architecture, data.max_plies, args.width).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=.01)
     grid = torch.arange(10, device=args.device)
-    best_score, history, start = -1, [], 0
+    best_score, history, start, best_epoch = -1, [], 0, 0
+    patience = getattr(args, "patience", 0)
     checkpoint = out / "resume.pt"
     if checkpoint.exists():
         state = torch.load(checkpoint, map_location=args.device, weights_only=True)
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         best_score, history, start = state["best_score"], state["history"], state["epoch"]
-    for epoch in range(start, args.epochs):
+        best_epoch = max(history, key=lambda row: row[2])[0] if history else 0
+    stop_epoch = start if patience and start - best_epoch >= patience else args.epochs
+    for epoch in range(start, stop_epoch):
         clock = time.perf_counter()
         seed = args.seed + epoch
         torch.manual_seed(seed)
@@ -78,9 +81,13 @@ def train_neural(out, data, view, architecture, tune, tune_y, args):
         print(f"{out.name} epoch {epoch+1} loss={row[1]:.4f} inner_score={score:.4f}", flush=True)
         if score > best_score:
             best_score = score
+            best_epoch = epoch + 1
             atomic_torch(out / "best.pt", model.state_dict())
         atomic_torch(checkpoint, {"epoch": epoch + 1, "model": model.state_dict(),
                                   "optimizer": optimizer.state_dict(), "history": history, "best_score": best_score})
+        if patience and epoch + 1 - best_epoch >= patience:
+            print(f"{out.name}: early stop at epoch {epoch + 1}, best epoch {best_epoch}", flush=True)
+            break
     csv_rows(out / "history.csv", ["epoch", "loss", "inner_score", "inner_mae", "train_bags", "seconds"], history)
     model.load_state_dict(torch.load(out / "best.pt", map_location=args.device, weights_only=True))
     model.eval()

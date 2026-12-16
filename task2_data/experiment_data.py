@@ -28,6 +28,7 @@ class Data:
         self.index = json.loads((work / "index.json").read_text(encoding="utf-8"))
         for name in ("tokens", "rules", "boards", "frames", "meta", "hsl"):
             setattr(self, name, np.load(work / f"{name}.npy", mmap_mode="r"))
+        self.max_plies = self.tokens.shape[1]
         self.validation = self.index["validation"]
         self.bags = [bag["indices"] for bag in self.validation]
         self.labels = np.array([self.meta[bag[0], 0] for bag in self.bags])
@@ -42,10 +43,10 @@ class Data:
             padded[i, :len(bag)] = bag
         safe = np.maximum(padded, 0)
         metadata = self.meta[safe]
-        full_length = np.minimum(metadata[..., 3], self.tokens.shape[1])
+        full_length = np.minimum(metadata[..., 3], self.max_plies)
         payload = {"game_mask": padded >= 0,
                    "context": np.stack([metadata[..., 1], metadata[..., 2],
-                                        full_length / self.tokens.shape[1]], axis=-1).astype("float32")}
+                                        full_length / self.max_plies], axis=-1).astype("float32")}
         if view in ("board_hsl", "hsl_games"):
             payload["hsl"] = self.hsl[safe]
         if view in ("token", "rules"):

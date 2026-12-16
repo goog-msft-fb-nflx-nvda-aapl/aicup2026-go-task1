@@ -6,9 +6,11 @@
 
 重用先前完成的 432 維逐局 HumanSL 殘差快取。既有快取覆蓋全部 963,579 局合格棋譜。逐手與棋盤表示由 SGF 重播取得。第一輪 16 組採純 SGF、現成逐局 HumanSL、或兩者融合。
 
-本機以 80 局訓練樣本驗證 16 組皆能完成訓練、評估與各自的解釋輸出，並驗證重跑可跳過 16 組完成項目。該測試用 CPU 和 Python 重播。約 10 萬局正式實驗、Colab CUDA 與 Linux C++ 快速重播待在 VM 驗證。目前沒有第一輪的正式分數。
+第一輪已在 Colab Tesla T4 跑完，16 組共用 2,636 個驗證棋袋，端到端 23 分 21 秒。HumanSL 逐局 attention 得 0.5866，逐局平均得 0.5817；差值 0.0049 的棋手配對 95% 區間為 [−0.0052, 0.0150]。完整分析保留於第一輪的 Colab 輸出。
 
 [資料切分規格](task2_data/README.md) · [Colab CLI 與續跑](task2_data/ROUND1_COLAB.md) · [固定選樣 SHA-256](task2_data/round1_selection.sha256)
+
+第一輪後續的 [HumanSL 容量／資料量比較](task2_data/HUMANSL_SCALING.md) 使用同一份逐局快取，對照 3.4 萬與 49.4 萬參數，及 10／30／70 萬局。兩個容量共用最多 15 epochs 和 patience 5。正式 Colab 訓練由操作者啟動。
 
 ## Task 1 棋手辨識
 
